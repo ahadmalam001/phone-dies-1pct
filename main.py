@@ -1,28 +1,37 @@
-# Phone Dies at 1%: One-Line Joke Contest
-#
-# Entry program for the make.fun bounty "Phone Dies at 1%: One-Line Joke Contest"
-# (u-quiet-pika-28-9142-phone-dies-at-1-one-line-joke-30a06b29).
-#
-# What it does: it writes one line (at most 140 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""Phone dies at 1%: a one-line joke.
+
+At full charge a phone is a casino of notifications. At one
+percent it renounces everything, one app at a time, and
+achieves a brief, useless enlightenment.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (102 characters, inside the 1-140 gate).
-LINE = "At 1%, my phone becomes a monk: it sheds every app, forgives every notification, and dies mid-'I lo—'."
+# The joke, comfortably inside the 140-character cap.
+JOKE_LINE = (
+    "At 1%, my phone becomes a monk: it sheds every app, forgives "
+    "every notification, and dies mid-'I lo—'."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """Graders read /output/entry.txt. MAKEFUN_OUTPUT_DIR
+    overrides the directory for local runs."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # Battery saver stays off. The monk does not negotiate
+    # with the charger; the monk simply leaves.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Written in full, unlike the message in the joke.
+    target.write_text(JOKE_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
